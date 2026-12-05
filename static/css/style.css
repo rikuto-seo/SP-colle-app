@@ -54,14 +54,41 @@
 [data-group="nogizaka"],
 [data-value="nogizaka"] {
   --sc-group: #8b72ac;
+  --sc-group-strong: #594173;
+  --sc-group-rgb: 89, 65, 115;
+  --sc-group-hover: #49325e;
+  --sc-group-active: #382348;
+  --sc-group-soft: #eee8f5;
+  --sc-group-surface: #f8f6fb;
+  --sc-group-border: #cbbddc;
+  --sc-group-on: #0d0b10;
+  --sc-group-focus: #594173;
 }
 [data-group="sakurazaka"],
 [data-value="sakurazaka"] {
   --sc-group: #ba778d;
+  --sc-group-strong: #813e58;
+  --sc-group-rgb: 129, 62, 88;
+  --sc-group-hover: #6d2e48;
+  --sc-group-active: #582039;
+  --sc-group-soft: #f6e9ee;
+  --sc-group-surface: #fcf6f8;
+  --sc-group-border: #dfbcc9;
+  --sc-group-on: #21131b;
+  --sc-group-focus: #813e58;
 }
 [data-group="hinatazaka"],
 [data-value="hinatazaka"] {
   --sc-group: #4586a5;
+  --sc-group-strong: #215c79;
+  --sc-group-rgb: 33, 92, 121;
+  --sc-group-hover: #174961;
+  --sc-group-active: #10384c;
+  --sc-group-soft: #e4eff5;
+  --sc-group-surface: #f4f9fc;
+  --sc-group-border: #acc9d9;
+  --sc-group-on: #081218;
+  --sc-group-focus: #215c79;
 }
 * {
   box-sizing: border-box;

@@ -37,7 +37,7 @@
         </form>
 
         <div class="mt-3 text-center">
-          <span class="small text-muted">はじめての方は </span><a href="/register" class="small fw-semibold">無料で登録</a>
+          <span class="small text-muted">はじめての方は </span><a href="{{ url_for('auth.register', next=(request.args.get('next') if request.args is defined else none)) }}" class="small fw-semibold">無料で登録</a>
         </div>
       </div>
     </div>
@@ -123,18 +123,7 @@
 
       const data = await res.json();
 
-      const params = new URLSearchParams(window.location.search);
-      const next = params.get("next");
-
-      if (data.is_setup_complete) {
-        if (next) {
-          window.location.href = next;
-        } else {
-          window.location.href = "/";
-        }
-      } else {
-        window.location.href = "/first-register";
-      }
+      window.location.href = data.is_setup_complete ? data.redirect : "/first-register";
 
     } catch (err) {
       console.error("Firebase Login Error:", err);

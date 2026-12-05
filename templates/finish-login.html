@@ -5,6 +5,8 @@
 <div class="container auth-main text-center">
   <div class="card p-4 shadow-sm">
     <h3 id="statusText">ログイン処理中...</h3>
+    <p id="resumeHint" class="small text-muted">選択内容の復元には、選択した時と同じブラウザが必要です。別のブラウザ・端末や期限切れの場合は、写真を選び直してください。</p>
+    <a href="{{ url_for('public_catalog.index') }}" class="btn btn-outline-secondary mt-2">生写真を検索する</a>
     <div class="spinner-border mt-3" role="status"></div>
   </div>
 </div>
@@ -99,7 +101,7 @@
         window.location.href = "/first-register";
       } else {
         // nextがあれば優先、なければトップ
-        window.location.href = next || "/";
+        window.location.href = data.redirect;
       }
 
     } catch (err) {

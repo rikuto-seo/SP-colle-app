@@ -1,0 +1,14 @@
+<div class="modal fade" id="start-groups" tabindex="-1" aria-labelledby="start-groups-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="start-groups-title">生写真を追加するグループを選ぶ</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button></div>
+    <div class="modal-body">
+      <p>アカウント登録なしで、写真の選択・枚数入力をお試しいただけます。</p>
+      <div class="db-group-links lp-start-groups">
+        {% for key, name in [('nogizaka','乃木坂46'),('sakurazaka','櫻坂46'),('hinatazaka','日向坂46')] %}
+        <a href="{{ url_for('photo.add', group_key=key) }}" data-group="{{ key }}" data-lp-group="{{ key }}"><span class="group-dot" aria-hidden="true"></span><strong>{{ name }}</strong><span>写真を選ぶ</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        {% endfor %}
+      </div>
+      <p class="small text-muted mt-3 mb-0">保存・交換には無料アカウントが必要です。</p>
+    </div>
+  </div></div>
+</div>

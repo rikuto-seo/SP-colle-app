@@ -1,5 +1,28 @@
 # UI checks
 
+White-header acceptance: `check_header_browser.py --baseline PATH_TO_PREVIOUS_GROUP_THEME_CSS`.
+It checks all three groups at 390px/1440px with Chrome and WebKit, including
+authenticated add/collection, guest invitation, LP arrival, contrast, layout
+preservation and menu operation. See `docs/header-readability.md`.
+
+Final group-theme and PostgreSQL acceptance checks are documented in
+`docs/guest-final-acceptance.md`. `check_group_theme_browser.py` covers Chrome and
+Playwright WebKit; it does not claim iOS/Android hardware coverage.
+`check_postgres_acceptance.py` starts and stops its own new loopback PostgreSQL 17
+cluster and never reads `.env` or accepts an existing database URL.
+
+Guest entry, deferred authentication, draft restoration and atomic save checks:
+
+```powershell
+& myenv/Scripts/python.exe -B -X utf8 -m unittest discover -s tests -p 'test_guest_flow.py'
+& myenv/Scripts/python.exe -B -X utf8 tests/check_guest_browser.py
+```
+
+See `docs/guest-acquisition-flow.md` for the access policy, migration, analytics,
+remaining staging checks and rollback steps. Browser screenshots and results are
+saved in `%TEMP%/spcolle-guest-review`. The browser test uses a synthetic database,
+blocks Firebase/GA traffic, and never imports `app.py` or `.env`.
+
 Free-service access, signup, upload and billing-retirement checks:
 
 ```powershell

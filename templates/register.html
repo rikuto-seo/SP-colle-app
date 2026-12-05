@@ -24,7 +24,7 @@
     </form>
 
     <div class="mt-3 text-center">
-      <a href="/login" class="text-decoration-none">ログインはこちら</a>
+      <a href="{{ url_for('auth.login', next=(request.args.get('next') if request.args is defined else none)) }}" class="text-decoration-none">ログインはこちら</a>
     </div>
   </div>
 </div>
@@ -78,10 +78,11 @@
 
     try {
       const actionCodeSettings = {
-        url: "https://spcolle.com/finish-login",
+        url: window.location.origin + "/finish-login" + (new URLSearchParams(window.location.search).get('next') ? '?next=' + encodeURIComponent(new URLSearchParams(window.location.search).get('next')) : ''),
         handleCodeInApp: true,
       };
 
+      window.spTrack?.('sign_up_start', {entry_point: 'email_link'});
       await sendSignInLinkToEmail(auth, email, actionCodeSettings);
 
       localStorage.setItem("emailForSignIn", email);

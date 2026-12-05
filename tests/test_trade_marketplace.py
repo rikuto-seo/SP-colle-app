@@ -20,9 +20,9 @@ from trade.service import reserved_counts, TradeError, assert_stock_floor
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def make_app():
+def make_app(database_uri='sqlite://'):
     app = Flask(__name__, template_folder=str(ROOT / 'templates'), static_folder=str(ROOT / 'static'))
-    app.config.update(SECRET_KEY='trade-fixture-secret', SQLALCHEMY_DATABASE_URI='sqlite://',
+    app.config.update(SECRET_KEY='trade-fixture-secret', SQLALCHEMY_DATABASE_URI=database_uri,
         SQLALCHEMY_TRACK_MODIFICATIONS=False, WTF_CSRF_ENABLED=False, TESTING=True)
     db.init_app(app)
     csrf.init_app(app)
@@ -40,6 +40,8 @@ def make_app():
         return '/fixture-link/' + endpoint
     app.jinja_env.globals['url_for'] = safe_url
     with app.app_context():
+        if db.engine.dialect.name != 'sqlite':
+            return app
         @event.listens_for(db.engine, 'connect')
         def foreign_keys(connection, _):
             connection.execute('PRAGMA foreign_keys=ON')

@@ -32,6 +32,13 @@ MAX_USER_IMAGE_UPLOAD_BYTES = (
 )
 
 
+class PhotoSaveReceipt(db.Model):
+    __tablename__ = 'photo_save_receipts'
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    operation_key = db.Column(db.String(40), primary_key=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
 class User(UserMixin, db.Model):
     __tablename__ = "users"
 

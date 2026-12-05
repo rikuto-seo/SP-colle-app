@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_label }} | SP Colle{% endblock %}
+{% block content %}
+<h1 class="section-title p-3 rounded">{{ page_label }}</h1>
+<div class="card p-4 my-4">
+  <h2 class="h4">あなただけのコレクションを作りましょう</h2>
+  <p>持っている生写真を登録すると、所持状況やコンプ状況を確認できます。</p>
+  <p class="text-muted">現在は未ログインのため、個人の所持データ・統計は表示していません。</p>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" href="{{ url_for('photo.add', group_key=group_key) }}">生写真を追加してみる</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('public_catalog.costume_list', group_key=group_key) }}">生写真を検索する</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('auth.login', next=request.path) }}">ログイン</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('auth.register', next=request.path) }}">無料アカウント登録</a>
+  </div>
+</div>
+{% endblock %}

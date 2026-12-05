@@ -1,3 +1,8 @@
+from services.guest_flow import personal_page
+from services.photo_operations import operation_token, begin_save
+from services.analytics import clear_draft
+from trade.service import lock_users
+from models import PhotoSaveReceipt
 from flask import render_template, request, redirect, url_for, flash, abort, jsonify
 from flask_login import login_required, current_user
 import io, base64, qrcode
@@ -17,7 +22,7 @@ ALLOWED_GROUPS = {"nogizaka", "sakurazaka", "hinatazaka"}
 # index (表示用)
 # =========================
 @want_bp.route('/<group_key>')
-@login_required
+@personal_page("欲しい生写真")
 def index(group_key):
     if group_key not in ALLOWED_GROUPS:
         abort(404)
@@ -63,11 +68,16 @@ def index(group_key):
 # add (追加処理)
 # =========================
 @want_bp.route('/<group_key>/add', methods=['GET', 'POST'])
-@login_required
 def add_want(group_key):
+    if request.method == "POST" and not current_user.is_authenticated:
+        return jsonify(error="auth_required"), 401
     group = Group.query.filter_by(key=group_key).first_or_404()
 
     if request.method == 'POST':
+        lock_users(current_user.id)
+        operation_key, duplicate = begin_save(request.form.get('operation_token'))
+        if duplicate:
+            return redirect(url_for('want.index', group_key=group_key))
         member_name = request.form.get('member')
         costume_name = request.form.get('costume')
         type_name = request.form.get('photo_type')
@@ -80,7 +90,10 @@ def add_want(group_key):
                 return redirect(url_for('want.add_want', group_key=group_key))
             if not WantMember.query.filter_by(user_id=current_user.id, member_id=member.id).first():
                 db.session.add(WantMember(user_id=current_user.id, member_id=member.id))
-                db.session.commit()
+            if operation_key:
+                db.session.add(PhotoSaveReceipt(user_id=current_user.id, operation_key=operation_key))
+            db.session.commit()
+            clear_draft('wishlist', group_key)
             flash('無限回収の希望を登録しました。', 'success')
             return redirect(url_for('want.index', group_key=group_key))
 
@@ -126,7 +139,10 @@ def add_want(group_key):
             db.session.add(new_want)
             flash('欲しい写真を追加しました', 'success')
 
+        if operation_key:
+            db.session.add(PhotoSaveReceipt(user_id=current_user.id, operation_key=operation_key))
         db.session.commit()
+        clear_draft('wishlist', group_key)
         return redirect(url_for('want.index', group_key=group_key))
 
     # GET: 選択肢の表示用データ
@@ -146,6 +162,7 @@ def add_want(group_key):
 
     return render_template(
         'want/add.html',
+        operation_token=operation_token(),
         group_key=group_key,
         members=[m.name for m in members],
         costumes=[c.name for c in costumes]
@@ -155,7 +172,6 @@ def add_want(group_key):
 # API: 選択肢の動的取得 (AJAX用)
 # =========================
 @want_bp.route('/get_types')
-@login_required
 def get_types():
     group_key = request.args.get('group')
     member_name = request.args.get('member')

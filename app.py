@@ -235,7 +235,7 @@ def unauthorized():
             "redirect": url_for(
                 "auth.login",
                 next=(url_for('trade.qr_check', group_key=request.view_args['group_key'])
-                      if request.endpoint == 'trade.check_qr' else request.url)
+                      if request.endpoint == 'trade.check_qr' else request.full_path.rstrip('?'))
             )
         }), 401
 
@@ -243,7 +243,7 @@ def unauthorized():
     return redirect(
         url_for(
             "auth.login",
-            next=request.url
+            next=request.full_path.rstrip('?')
         )
     )
 

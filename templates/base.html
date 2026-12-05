@@ -30,24 +30,20 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-T328YZ27CL"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-
-        gtag('config', 'G-T328YZ27CL');
-    </script>
+    {% include '_analytics.html' %}
 
     <link rel="icon" href="{{ url_for('static', filename='images/icon-192.png') }}">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/group-theme.css') }}">
 
     {% block head %}{% endblock %}
 </head>
 
 {% set surface = 'app' %}
-<body class="app-shell{% if current_user.is_authenticated and current_user.dark_mode %} dark-mode{% endif %}{% if current_user.is_authenticated and group_key and not force_select_mode %} has-mobile-nav{% endif %}" data-group="{{ group_key | default('') }}">
+{% set page_group = request.view_args.get('group_key') if request.view_args is defined and request.view_args else none %}
+{% set group_key = page_group or group_key | default('') %}
+<body class="app-shell{% if current_user.is_authenticated and current_user.dark_mode %} dark-mode{% endif %}{% if group_key and not force_select_mode %} has-mobile-nav{% endif %}" data-group="{{ group_key | default('') }}">
     {% include '_site_header.html' %}
     <main id="main-content" class="container app-main" tabindex="-1">
         {% block content %}{% endblock %}

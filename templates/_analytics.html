@@ -1,0 +1,42 @@
+{% if request.host == 'spcolle.com' and not config.TESTING and not config.DEBUG %}
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-T328YZ27CL"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+gtag('js', new Date());
+const analyticsConfig = {};
+// Email-link callbacks contain a one-time credential. Never send it as a page URL/referrer.
+if (location.pathname === '/finish-login') analyticsConfig.page_location = location.origin + location.pathname;
+try {
+  const referrer = new URL(document.referrer);
+  if (referrer.pathname === '/finish-login') analyticsConfig.page_referrer = referrer.origin + referrer.pathname;
+} catch (_) {}
+gtag('config', 'G-T328YZ27CL', analyticsConfig);
+</script>
+{% endif %}
+<script>
+window.spTrack = function(name, params = {}) {
+  if (typeof window.gtag !== 'function') return;
+  const allowed = ['auth_status','entry_point','source_page','target_feature','action_type','group','photo_count','cta_type'];
+  const clean = {auth_status: {{ ('authenticated' if current_user.is_authenticated else 'guest') | tojson }}};
+  for (const key of allowed) if (key in params) clean[key] = params[key];
+  window.gtag('event', name, clean);
+};
+{% if not current_user.is_authenticated %}
+document.addEventListener('DOMContentLoaded', () => {
+  if (!/^\/(add|explore|trade|index|stats|missing|want)(\/|$)/.test(location.pathname)) return;
+  try {
+    if (!sessionStorage.getItem('spcolle-guest-start')) {
+      window.spTrack('guest_start', {entry_point: {{ request.endpoint | default('public') | tojson }}});
+      sessionStorage.setItem('spcolle-guest-start', '1');
+    }
+  } catch (_) {}
+});
+{% endif %}
+</script>
+{% for event in (session.pop('analytics_events', []) if session is defined else []) %}
+<script>window.spTrack({{ event.name | tojson }}, {{ event.params | tojson }});</script>
+{% endfor %}
+{% if session is defined and session.get('clear_guest_draft') %}
+<script>try { localStorage.removeItem({{ session.pop('clear_guest_draft') | tojson }}); } catch (_) {}</script>
+{% endif %}

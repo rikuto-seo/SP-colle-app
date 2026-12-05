@@ -49,6 +49,7 @@
       >
 
         {{ form.hidden_tag() }}
+        <input type="hidden" name="operation_token" value="{{ operation_token }}">
 
 
         <input
@@ -234,10 +235,16 @@
 
           <div class="col-12 text-center mt-3">
 
+            <button type="button" id="stage-photo" class="btn btn-outline-primary mb-2">確認リストに追加（複数選択）</button>
+            <p class="small text-muted">確認リストにはメンバー・衣装・種類・枚数を保持します。<br>実物画像は従来の「追加」から1種類ずつ登録できます。</p>
+            <div id="staged-photos" class="text-start my-3" aria-live="polite"></div>
+            <button type="button" id="save-staged" class="btn btn-primary mb-2" hidden>確認リストを保存</button>
+            <p id="draft-notice" class="small text-muted" role="status"></p>
+
             <button
               type="submit"
               id="add-submit-button"
-              class="btn btn-success px-5 py-2"
+              class="btn btn-primary px-5 py-2"
             >
               追加
             </button>
@@ -254,6 +261,12 @@
   </div>
 
 </div>
+
+{% include '_auth_required.html' %}
+<script>
+window.spGuestConfig = { authenticated: {{ current_user.is_authenticated | tojson }}, user: {{ (current_user.id if current_user.is_authenticated else none) | tojson }}, group: {{ group_key | tojson }}, feature: 'collection', token: {{ operation_token | default('') | tojson }}, resumeExpected: {{ (session.pop('guest_resume_path', '') == request.path if session is defined else false) | tojson }} };
+</script>
+<script src="{{ url_for('static', filename='js/guest-flow.js') }}"></script>
 
 
 <!-- =========================
@@ -847,6 +860,8 @@ document.addEventListener(
     addForm.addEventListener(
       "submit",
       function (event) {
+
+        if (event.defaultPrevented) return;
 
         const file =
           imageInput.files &&

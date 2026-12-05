@@ -19,6 +19,7 @@
   </div>
 
   <input type="hidden" id="group_key" value="{{ group_key }}">
+  <p id="draft-notice" class="small text-muted" role="status"></p>
 
   <!-- 🔹 通常追加 -->
   <div class="card shadow-sm mb-4">
@@ -27,6 +28,7 @@
       <h5 class="fw-bold mb-3">通常登録</h5>
 
       <form method="POST">
+        <input type="hidden" name="operation_token" value="{{ operation_token }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <div class="mb-3">
@@ -47,7 +49,7 @@
         <!-- 無限回収はここでは使わせない -->
         <input type="hidden" name="is_infinite" value="0">
 
-        <button type="submit" class="btn btn-success w-100 fw-bold">
+        <button type="submit" class="btn btn-primary w-100 fw-bold">
           ＋ 追加する
         </button>
       </form>
@@ -64,6 +66,7 @@
       </h5>
 
       <form method="POST">
+        <input type="hidden" name="operation_token" value="{{ operation_token }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="is_infinite" value="1">
 
@@ -92,6 +95,12 @@
   </div>
 
 </div>
+
+{% include '_auth_required.html' %}
+<script>
+window.spGuestConfig = { authenticated: {{ current_user.is_authenticated | tojson }}, user: {{ (current_user.id if current_user.is_authenticated else none) | tojson }}, group: {{ group_key | tojson }}, feature: 'wishlist', resumeExpected: {{ (session.pop('guest_resume_path', '') == request.path if session is defined else false) | tojson }} };
+</script>
+<script src="{{ url_for('static', filename='js/guest-flow.js') }}"></script>
 
 <style>
 </style>

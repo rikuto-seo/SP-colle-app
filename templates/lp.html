@@ -15,8 +15,9 @@
 
       <h1>坂道の生写真を、<br>まとめて管理。</h1>
       <p class="hero-description">所持写真と欲しい写真を記録。<br>譲る写真と求める写真から、交換相手を探せます。</p>
-      <div class="hero-actions"><a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">無料で始める<i class="fa-solid fa-arrow-right ms-3" aria-hidden="true"></i></a><a href="{{ url_for('public_catalog.index') }}" class="hero-db-link">生写真DBを見る<i class="fa-solid fa-arrow-up-right-from-square ms-2" aria-hidden="true"></i></a></div>
-      <p class="hero-note">すべての機能・3グループを完全無料で。登録なしでDBも閲覧できます。</p>
+      <div class="hero-actions"><a href="#start-groups" data-bs-toggle="modal" data-bs-target="#start-groups" data-lp-cta="hero" class="btn btn-primary btn-lg">無料ではじめる<i class="fa-solid fa-arrow-right ms-3" aria-hidden="true"></i></a><a href="{{ url_for('public_catalog.index') }}" class="hero-db-link">生写真を検索する<i class="fa-solid fa-arrow-up-right-from-square ms-2" aria-hidden="true"></i></a></div>
+      <p class="hero-note">アカウント登録なしでお試しいただけます。<br>閲覧・検索・生写真の選択は自由。保存・交換には無料アカウントが必要です。</p>
+      <p><a href="{{ url_for('auth.login') }}">ログイン</a> / <a href="{{ url_for('auth.register') }}">無料アカウント登録</a></p>
       <div class="hero-groups"><span class="group-chip" data-group="nogizaka"><span></span>乃木坂46</span><span class="group-chip" data-group="sakurazaka"><span></span>櫻坂46</span><span class="group-chip" data-group="hinatazaka"><span></span>日向坂46</span></div>
     </div>
     <div class="hero-preview" aria-label="コレクション画面のイメージ。表示内容はサンプルです。">
@@ -64,5 +65,11 @@
     <details><summary>DBの閲覧にも登録が必要ですか？</summary><p>生写真データベースは登録なしで閲覧できます。有志で構築中のため、未登録の衣装・メンバーもあります。</p></details>
   </div></div>
 </section>
-<section class="lp-cta"><div class="container"><h2>生写真の管理を始める</h2><p>すべての機能を無料で利用できます。</p><a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">無料で始める<i class="fa-solid fa-arrow-right ms-3" aria-hidden="true"></i></a><a href="{{ url_for('auth.login') }}" class="cta-login">登録済みの方はログイン</a></div></section>
+<section class="lp-cta"><div class="container"><h2>生写真の管理を始める</h2><p>アカウント登録なしでお試しいただけます。保存には無料アカウントが必要です。</p><a href="#start-groups" data-bs-toggle="modal" data-bs-target="#start-groups" data-lp-cta="footer" class="btn btn-primary btn-lg">無料ではじめる<i class="fa-solid fa-arrow-right ms-3" aria-hidden="true"></i></a><a href="{{ url_for('auth.login') }}" class="cta-login">登録済みの方はログイン</a></div></section>
+{% include '_lp_group_picker.html' %}
+<script>
+let lpEntry = 'hero';
+document.querySelectorAll('[data-lp-cta]').forEach(link => link.addEventListener('click', () => { lpEntry = link.dataset.lpCta; }));
+document.querySelectorAll('[data-lp-group]').forEach(link => link.addEventListener('click', () => window.spTrack?.('lp_cta_click', {cta_type: lpEntry, group: link.dataset.lpGroup, target_feature: 'collection', entry_point: 'lp'})));
+</script>
 {% endblock %}

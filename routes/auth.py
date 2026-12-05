@@ -8,6 +8,9 @@ import re
 import os
 import base64
 from flask_login import login_user, current_user
+from flask import session
+from services.guest_flow import remember_next, continuation
+from services.analytics import queue_event
 
 
 auth_bp = Blueprint('auth', __name__)
@@ -43,13 +46,15 @@ def get_current_user():
 
 @auth_bp.route('/login')
 def login():
+    remember_next()
     if current_user.is_authenticated:
-        return redirect(url_for('auth.home'))
+        return redirect(continuation())
     return render_template('login.html')
 
 
 @auth_bp.route('/register')
 def register():
+    remember_next()
     return render_template('register.html')
 
 
@@ -60,7 +65,7 @@ def first_register():
 @auth_bp.route('/')
 def home():
     if not current_user.is_authenticated:
-        return redirect(url_for('auth.login'))
+        return render_template('lp.html')
 
     if not current_user.username:
         return redirect(url_for('auth.first_register'))
@@ -69,7 +74,22 @@ def home():
 
 @auth_bp.route('/finish-login')
 def finish_login():
+    remember_next()
     return render_template('finish-login.html')
+
+
+@auth_bp.route('/auth/continue')
+def continue_login():
+    if not current_user.is_authenticated:
+        return redirect(url_for('auth.login'))
+    if not current_user.username:
+        return redirect(url_for('auth.first_register'))
+    target = continuation()
+    if target.startswith(('/add/', '/want/')):
+        from urllib.parse import urlsplit
+        session['guest_resume_path'] = urlsplit(target).path
+    session.pop('auth_next', None)
+    return redirect(target)
 
 @auth_bp.route('/api/create-user', methods=['POST'])
 @csrf.exempt
@@ -184,7 +204,10 @@ def api_me():
         current_app.logger.error(f"api_me verify/token error: {e}", exc_info=True)
         return jsonify({'error': 'unauthorized'}), 401
 
+    was_authenticated = current_user.is_authenticated and current_user.id == user.id
     login_user(user, remember=True)
+    if not was_authenticated and user.username:
+        queue_event('login')
 
     is_setup_complete = bool(
         user.username
@@ -192,7 +215,8 @@ def api_me():
 
     return jsonify({
         'status': 'ok',
-        'is_setup_complete': is_setup_complete
+        'is_setup_complete': is_setup_complete,
+        'redirect': url_for('auth.continue_login')
     })
 
 @auth_bp.route('/api/setup/username', methods=['POST'])
@@ -212,8 +236,13 @@ def setup_username():
     if not re.match(r'^[\wぁ-んァ-ヶ一-龥ー\s.-]{1,20}$', username):
         return jsonify({'error': 'ユーザー名の形式が正しくありません'}), 400
 
+    from trade.service import lock_users
+    lock_users(user.id)
+    is_new_setup = not user.username
     user.username = username
     db.session.commit()
+    if is_new_setup:
+        queue_event('sign_up')
 
     return jsonify({'status': 'ok'})
 

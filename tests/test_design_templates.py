@@ -190,8 +190,13 @@ class DesignTemplatesTest(unittest.TestCase):
         for template in ['login.html','register.html','lp.html','public/index.html','want/public_base.html']:
             with self.subTest(template=template):
                 html = render_fixture(template, authenticated=False)
-                self.assertNotIn('id="sidebar"', html)
-                self.assertNotIn('class="mobile-nav"', html)
+                if template == 'want/public_base.html':
+                    self.assertIn('id="sidebar"', html)
+                    self.assertIn('class="mobile-nav"', html)
+                    self.assertNotIn('class="sidebar-profile"', html)
+                else:
+                    self.assertNotIn('id="sidebar"', html)
+                    self.assertNotIn('class="mobile-nav"', html)
 
     def test_search_contract_and_empty_state(self):
         html = render_fixture('index.html', empty=True)

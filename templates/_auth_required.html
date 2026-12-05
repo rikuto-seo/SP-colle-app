@@ -1,0 +1,11 @@
+<div class="modal fade" id="auth-required-modal" tabindex="-1" aria-labelledby="auth-required-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="auth-required-title">保存には無料アカウントが必要です</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button></div>
+    <div class="modal-body"><p>選択した生写真・希望リストを保存するには、無料アカウントが必要です。</p><p>同じブラウザで30分以内に認証を完了すると、選択内容を復元できます。復帰後に内容を確認して保存してください。</p><p class="small text-muted">メールリンクも今お使いのブラウザで開いてください。別のブラウザ・端末では選択内容を引き継げません。実物画像・メモも引き継がれません。</p></div>
+    <div class="modal-footer flex-column align-items-stretch">
+      <a class="btn btn-primary" href="{{ url_for('auth.register', next=request.path) }}">無料アカウント登録</a>
+      <a class="btn btn-outline-primary" href="{{ url_for('auth.login', next=request.path) }}">既存アカウントでログイン</a>
+      <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">キャンセルして操作を続ける</button>
+    </div>
+  </div></div>
+</div>

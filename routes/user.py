@@ -803,6 +803,8 @@ def confirm_delete_final():
             db.session.commit()
 
             logout_user()
+            from services.analytics import queue_event
+            queue_event('account_deleted')
 
             flash(
                 "アカウントを完全に削除しました。",
@@ -810,7 +812,7 @@ def confirm_delete_final():
             )
 
             return redirect(
-                url_for("photo.index")
+                url_for("auth.home")
             )
 
         except Exception as e:

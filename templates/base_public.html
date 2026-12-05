@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="canonical" href="https://spcolle.com{{ '/' if surface is defined and surface == 'landing' else request.path | default('/explore') }}{% if surface is not defined or surface != 'landing' %}{% if request.args is defined and request.args.get('page', 1, type=int) > 1 %}?page={{ request.args.get('page', 1, type=int) }}{% endif %}{% endif %}">
     <title>{% block title %}生写真データベース | SP Colle{% endblock %}</title>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
@@ -24,22 +25,18 @@
     <meta name="twitter:description" content="{{ self.og_description() }}">
     <meta name="twitter:image" content="https://spcolle.com/static/images/ogp-v2.png">
 
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-T328YZ27CL"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'G-T328YZ27CL');
-    </script>
+    {% include '_analytics.html' %}
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
 
     {% block head %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/group-theme.css') }}">
 </head>
 
 {% set surface = surface | default('catalog') %}
-{% set group_key = group.key if group else '' %}
+{% set page_group = request.view_args.get('group_key') if request.view_args is defined and request.view_args else none %}
+{% set group_key = '' if surface == 'landing' else (page_group or (group.key if group else '')) %}
 <body class="{{ 'landing-shell' if surface == 'landing' else 'catalog-shell' }}{% if current_user.is_authenticated and current_user.dark_mode %} dark-mode{% endif %}" data-group="{{ group_key }}">
     {% include '_site_header.html' %}
     <main id="main-content" class="{% block main_class %}container app-main catalog-main{% endblock %}" tabindex="-1">

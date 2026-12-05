@@ -18,6 +18,8 @@ from collections import defaultdict
 from routes.core import group_required
 from trade.service import lock_users, assert_stock_floor, TradeError
 from services.type_normalizer import get_type_resolver, get_type_order
+from services.guest_flow import personal_page
+from services.photo_operations import operation_token, begin_save, record_save, saved_events
 
 from sqlalchemy import func, case
 from sqlalchemy.orm import joinedload
@@ -204,7 +206,7 @@ def _delete_user_photo_images_from_r2(user_photo):
 # =========================================================
 
 @photo_bp.route('/index/<group_key>')
-@login_required
+@personal_page("生写真一覧")
 @group_required
 def index(group_key):
 
@@ -1543,9 +1545,10 @@ def upload_user_photo_image(group_key, photo_id):
     '/add/<group_key>',
     methods=['GET', 'POST']
 )
-@login_required
 @group_required
 def add(group_key):
+    if request.method == "POST" and not current_user.is_authenticated:
+        return jsonify(error="auth_required"), 401
 
     group = Group.query.filter_by(
         key=group_key
@@ -1588,7 +1591,7 @@ def add(group_key):
             ValueError
         ):
 
-            quantity = 1
+            abort(400)
 
         # バリデーション
         if not member or not costume or not type_name:
@@ -1657,6 +1660,14 @@ def add(group_key):
         # 画像は任意項目なので、
         # ファイルが選択されていない場合は従来通り追加する。
         # =====================================================
+
+        if quantity < 1 or quantity > 100000:
+            abort(400)
+        lock_users(current_user.id)
+        operation_key, duplicate = begin_save(request.form.get('operation_token'))
+        if duplicate:
+            return redirect(url_for('photo.index', group_key=group_key))
+        first_save = record_save(operation_key)
 
         uploaded_file = request.files.get(
             'image'
@@ -2031,6 +2042,10 @@ def add(group_key):
         # 完了
         # =====================================================
 
+        saved_events(first_save, group_key, quantity)
+        from services.analytics import clear_draft
+        clear_draft('collection', group_key)
+
         if has_image:
 
             flash(
@@ -2076,8 +2091,58 @@ def add(group_key):
     return render_template(
         'add.html',
         form=form,
+        operation_token=operation_token(),
         group_key=group_key
     )
+
+
+@photo_bp.route('/add/<group_key>/batch', methods=['POST'])
+@login_required
+@group_required
+def add_batch(group_key):
+    """Explicit save of a guest's restored selection, with atomic replay protection."""
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        abort(400)
+    rows = data.get('rows')
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 50 or not data.get('operation_token'):
+        abort(400)
+    group = Group.query.filter_by(key=group_key).first_or_404()
+    resolved = []
+    for row in rows:
+        if not isinstance(row, dict):
+            abort(400)
+        quantity = row.get('quantity')
+        if type(quantity) is not int or not 1 <= quantity <= 100000:
+            abort(400)
+        if any(not isinstance(row.get(k), str) or len(row[k]) > 255 for k in ('member', 'costume', 'photo_type')):
+            abort(400)
+        candidates = db.session.query(Photo).join(Member).join(Costume).join(PhotoType).filter(
+            Member.group_id == group.id, Costume.group_id == group.id,
+            Member.name == row['member'], Costume.name == row['costume'],
+            PhotoType.name == row['photo_type']).limit(2).all()
+        if len(candidates) != 1:
+            abort(409, description='選択した写真が見つからないか、同名の候補があります。選び直してください。')
+        resolved.append((candidates[0], quantity))
+    lock_users(current_user.id)
+    key, duplicate = begin_save(data['operation_token'])
+    if duplicate:
+        return jsonify(ok=True, duplicate=True)
+    first = record_save(key)
+    try:
+        for photo, quantity in resolved:
+            owned = UserPhoto.query.filter_by(user_id=current_user.id, photo_id=photo.id).first()
+            if owned:
+                owned.quantity += quantity
+            else:
+                db.session.add(UserPhoto(user_id=current_user.id, photo_id=photo.id, quantity=quantity))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception('Batch photo save failed')
+        return jsonify(error='保存に失敗しました。選択内容を確認して再試行してください。'), 500
+    saved_events(first, group_key, sum(q for _, q in resolved))
+    return jsonify(ok=True)
 
 
 # =========================================================
@@ -2273,7 +2338,6 @@ def give(group_key):
 # =========================================================
 
 @photo_bp.route('/get_members')
-@login_required
 def get_members():
 
     group = request.args.get(
@@ -2304,7 +2368,6 @@ def get_members():
 # =========================================================
 
 @photo_bp.route('/get_costumes')
-@login_required
 def get_costumes():
 
     group = request.args.get(
@@ -2340,7 +2403,6 @@ def get_costumes():
 # =========================================================
 
 @photo_bp.route('/get_types')
-@login_required
 def get_types():
 
     group = request.args.get(

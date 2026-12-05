@@ -1,3 +1,4 @@
+from services.guest_flow import personal_page
 from flask import Blueprint, render_template, abort, jsonify, request
 from flask_login import login_required, current_user
 from sqlalchemy import exists
@@ -48,7 +49,7 @@ def get_group_conf(group_key):
 # stats
 # =========================
 @stats_bp.route('/stats/<group_key>')
-@login_required
+@personal_page("統計・コンプ状況")
 def stats(group_key):
 
     conf = get_group_conf(group_key)
@@ -166,7 +167,7 @@ def member_detail_by_id(group_key, member_id):
 
 # Missing rows retain Photo identity and are grouped by member ID.
 @stats_bp.route('/missing/<group_key>')
-@login_required
+@personal_page("未所持写真一覧")
 def missing(group_key):
     conf = get_group_conf(group_key)
     group = Group.query.filter_by(key=group_key).first_or_404()
